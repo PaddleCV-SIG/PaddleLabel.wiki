@@ -10,6 +10,7 @@ Useful softwares for development
 - [insomnia](https://github.com/Kong/insomnia): Like postman but less complex, for api testing
 
 # Project Structure
+This structure is chosen to avoid circular import.
 ```shell
 PP-Label
 ├── README.md
