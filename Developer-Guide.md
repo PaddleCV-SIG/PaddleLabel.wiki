@@ -82,7 +82,7 @@ PP-Label
 
 ```
 
-# Request handling process
+# Request Handling Process
 When a request arrives at backend
 1. connexion does integrity check on request parameters based on openapi spec
 2. connexion decides routing (ie: which function handles this request) based on openapi spec.
