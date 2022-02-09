@@ -2,18 +2,115 @@ PP-label's backend development centers around [connexion](https://github.com/spe
 
 Other important dependencies are [SQLAlchemy](https://www.sqlalchemy.org/) for ORM, [marshmallow](https://marshmallow.readthedocs.io/en/stable/) for serialization and [Flask](https://flask.palletsprojects.com/en/2.0.x/).
 
-Useful software for development
-- [stoplight studio](https://stoplight.io/studio/): Edit openapi spec with GUI. Note that this app currently doesn't sync changes from outside the app. Do reload it if you changed the spec with say your text editor. Or after a save in stoplight all modifications would be gone.
+Backend defaults to using sqlite database, but as we are using sqlalchemy this can be easilly switched to PostgreSQL. Connexion also allows using multiple frameworks as backend, we will decouple sqlalchemy and marshmallow from flask to allow swithing to others in the future. As we have such plan, using any flask specific functions is discoraged. eg: you should use pplabel.api.util.abort instead of flask.abort
+
+Useful softwares for development
+- [stoplight studio](https://stoplight.io/studio/): Edit openapi spec with GUI. Note that this app currently doesn't sync changes from file system. Do reload it if you changed the spec with say your text editor. Or after a save in stoplight all modifications would be gone.
 - [Swagger Editor](https://editor.swagger.io/): Provides better linting than stoplight, gives more accurate format error location.
 - [insomnia](https://github.com/Kong/insomnia): Like postman but less complex, for api testing
+
+# Project Structure
+```shell
+PP-Label
+├── README.md
+├── docker-compose-dev.yml # docker support
+├── Dockerfile.dev
+├── setup.py # packaging
+├── MANIFEST.in
+├── requirements.txt
+├── pplabel # core code
+│   ├── api # code that handles api calls
+│   │   ├── __init__.py
+│   │   ├── util.py
+│   │   ├── controller # handler for api calls
+│   │   │   ├── __init__.py
+│   │   │   ├── annotation.py
+│   │   │   ├── base.py
+│   │   │   ├── data.py
+│   │   │   ├── label.py
+│   │   │   ├── project.py
+│   │   │   ├── setting.py
+│   │   │   ├── tag.py
+│   │   │   └── task.py
+│   │   ├── model # sqlalchemy models
+│   │   │   ├── __init__.py
+│   │   │   ├── annotation.py
+│   │   │   ├── base.py
+│   │   │   ├── data.py
+│   │   │   ├── label.py
+│   │   │   ├── project.py
+│   │   │   ├── setting.py
+│   │   │   ├── tag.py
+│   │   │   ├── tag_task.py
+│   │   │   └── task.py
+│   │   ├── schema # marshmallow schemas for (de)serialization
+│   │   │   ├── __init__.py
+│   │   │   ├── annotation.py
+│   │   │   ├── base.py
+│   │   │   ├── data.py
+│   │   │   ├── label.py
+│   │   │   ├── project.py
+│   │   │   ├── setting.py
+│   │   │   ├── tag.py
+│   │   │   ├── tag_task.py
+│   │   │   └── task.py
+│   ├── task # implements support for various annotations tasks, eg: import/export for classification project
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── classification.py
+│   │   ├── detection.py
+│   │   ├── segmentation.py
+│   │   │── util
+│   │   │   ├── __init__.py
+│   │   │   ├── file.py
+│   │   │   └── manager.py
+│   │   └── io # implements io code for various file formats
+│   │       ├── __init__.py
+│   │       └── natural_image.py
+│   ├── util.py
+│   ├── config.py
+│   ├── default_setting.json
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── openapi.yml
+│   ├── serve.py
+└── test
+    ├── __init__.py
+    ├── insomnia.json
+    └── test_task.py
+
+```
 
 # Request handling process
 When a request arrives at backend
 1. connexion does integrity check on request parameters based on openapi spec
 2. connexion decides routing (ie: which function handles this request) based on openapi spec.
-3. If the request comes with a not null request_id in header, the request_id will be checked against all request_ids in the past request_id_timeout seconds. If the request_id already exists, this request will be rejected. This prevents the same action, especially create from being executed more than one time. Leave request_id blank if the request don't need such protection.
+3. If the request comes with a not null request_id in header, the request_id will be checked against all request_ids in the past request_id_timeout seconds. If the request_id already exists, this request will be rejected. This prevents the same action, especially create, from being executed more than once. Leave request_id blank if the request don't need such protection.
 4. path parameters are passed as parameters to the handler function, request body is available as connexion.request.json
 5. Models are de-serialized with marshmallow. Also provides integrity check
 6. Further checks are implemented as pre/post triggers for http actions. Like pre_add trigger that rejects creating label with duplicate name under a project.
 7. request is handled, data is persisted in database.
 8. returns
+
+# Routing
+Controllers for endpoints are defined in pplabel.controller. The filename responsible for a path has the same name as the endpoint collection just without the ending s. eg: /projects is handled with functions in pplabel.controller.project.
+
+A function with the same name as request method is used to handle requests. eg: POST /projects is handled with pplabel.controller.project.post. An exception is while GET with path parameter is handled with get, GET without path paramter is handled with get_all.
+
+We provide a standard CRUD template in pplabel.controller.base.crud. It also supports implementing triggers to custermize each handler's behavior.
+
+To add a new endpoint you just add a new file under pplabel/controller folder and implement get_all, get, post, put, delete functions in it.
+
+
+
+# Naming Scheme
+Generally, singular for one item, plural for a collection of items
+- Backend
+  - Python Variable, Table Columns: snake_case
+  - Table Names: camelCase, singular
+  - API
+    - Endpoint: lower case, plural for a collection
+- Frontend
+  - camelCase
+
+# Testing
