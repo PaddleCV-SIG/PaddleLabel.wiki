@@ -103,7 +103,6 @@ We provide a standard CRUD template in pplabel.controller.base.crud. It also sup
 To add a new endpoint you just add a new file under pplabel/controller folder and implement get_all, get, post, put, delete functions in it.
 
 
-
 # Naming Scheme
 Generally, singular for one item, plural for a collection of items
 - Backend
@@ -115,3 +114,15 @@ Generally, singular for one item, plural for a collection of items
   - camelCase
 
 # Testing
+
+
+# Response Code
+
+- 2xx
+  - 200: OK
+  - 201: Successfully created
+- 4xx
+  - 400: connexion and marshmallow constraint fail usually return this, read detail
+  - 401: not properlly autherized. Not logged in or isn't allowed to a method
+  - 404: an item is not found
+  - 409: Conflict, normally due to failing a unique constraint
