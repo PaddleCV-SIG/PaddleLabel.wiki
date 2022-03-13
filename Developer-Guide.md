@@ -130,4 +130,7 @@ Generally, singular for one item, plural for a collection of items
 # Heroku
 ```shell
 git push heroku develop:main
+heroku ps:restart env
+heroku ps:restart web
+heroku logs --tail
 ```
