@@ -126,3 +126,8 @@ Generally, singular for one item, plural for a collection of items
   - 401: not properlly autherized. Not logged in or isn't allowed to a method
   - 404: an item is not found
   - 409: Conflict, normally due to failing a unique constraint
+
+# Heroku
+```shell
+git push heroku develop:main
+```
