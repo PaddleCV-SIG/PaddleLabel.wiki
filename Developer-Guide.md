@@ -139,3 +139,6 @@ heroku ps:restart env
 heroku ps:restart web
 heroku logs --tail
 ```
+
+# Attention
+- There are if clause using if(!something) to test if something exists. Avoid using 0 in any index.
