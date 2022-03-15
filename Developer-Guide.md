@@ -100,8 +100,9 @@ A function with the same name as request method is used to handle requests. eg: 
 
 We provide a standard CRUD template in pplabel.controller.base.crud. It also supports implementing triggers to custermize each handler's behavior.
 
-To add a new endpoint you just add a new file under pplabel/controller folder and implement get_all, get, post, put, delete functions in it.
+To add a new endpoint just add a new file under pplabel/controller folder and implement get_all, get, post, put, delete functions in it.
 
+In order to customize method name while generating frontend api calls with openapi-generator, the operationId field is used. The [openapi.yaml](https://github.com/PaddleCV-SIG/PP-Label/blob/develop/pplabel/openapi.yml) may not be valid in some openapi spec editors (duplicate operationId) but this type of error can be safely ignored. The routing for /collection/item/collection type endpoints, eg: /projects/{project_id}/tasks, receive special treatment in [resolving](https://github.com/PaddleCV-SIG/PP-Label/blob/develop/pplabel/util.py#L12). In Resolver.resolve_operation_id, the special dict defines the routing for such endpoints. The key is in format f'{endpoint url} {operationId}' and the value is a function for handling the endpoint.
 
 # Naming Scheme
 Generally, singular for one item, plural for a collection of items
@@ -114,7 +115,7 @@ Generally, singular for one item, plural for a collection of items
   - camelCase
 
 # Testing
-
+Unit test is not yet implemented. For API and import/export testing see [pp-label-test](https://github.com/linhandev/pp-label-test) repo.
 
 # Response Code
 
@@ -128,6 +129,10 @@ Generally, singular for one item, plural for a collection of items
   - 409: Conflict, normally due to failing a unique constraint
 
 # Heroku
+There is a heroku backend for demo purpose at https://pplabel.herokuapp.com/api. The database will be wiped after each redeploy. Redeploy is triggered under two situations:
+- new commit to backend code
+- if there's no request to backend after certain time, the backend will be recycled. The first new request will take around a minute.
+
 ```shell
 git push heroku develop:main
 heroku ps:restart env
