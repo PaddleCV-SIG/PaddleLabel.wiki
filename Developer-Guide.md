@@ -141,4 +141,5 @@ heroku logs --tail
 ```
 
 # Attention
-- There are if clause using if(!something) to test if something exists. Avoid using 0 in any index.
+- In front end, there are if clauses using if(something) to test if something exists. All indexes should start from 1.
+- All primary keys are named xx_id in backend and xxId in frontend. For example the primary key for annotation table is annotation_id or annotationId. annotation.id is a value user specify mainly for import/export. This value may be changed by user and shouldn't be used as index.
