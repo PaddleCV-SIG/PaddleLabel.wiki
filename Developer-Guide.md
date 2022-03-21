@@ -77,7 +77,6 @@ PP-Label
 │   ├── serve.py
 └── test
     ├── __init__.py
-    ├── insomnia.json
     └── test_task.py
 
 ```
